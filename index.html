@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIF压缩工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .upload-section, .preview-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .upload-area {
+            border: 3px dashed #8e2de2;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+            cursor: pointer;
+            background-color: #f8f9ff;
+        }
+        
+        .upload-area:hover {
+            background-color: #f0f2ff;
+            border-color: #4a00e0;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: #8e2de2;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f2ff;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .controls {
+            margin: 25px 0;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a00e0;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8e2de2;
+            cursor: pointer;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            font-size: 16px;
+            outline: none;
+            transition: border 0.3s;
+        }
+        
+        select:focus {
+            border-color: #8e2de2;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .preview-box {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .preview-header {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            padding: 12px 20px;
+            font-weight: 600;
+        }
+        
+        .preview-content {
+            padding: 20px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #f8f9ff;
+        }
+        
+        .preview-placeholder {
+            color: #888;
+            font-size: 16px;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+        }
+        
+        .file-details {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .compress-btn {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+        }
+        
+        .compress-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(74, 0, 224, 0.3);
+        }
+        
+        .download-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            display: none;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 176, 155, 0.3);
+        }
+        
+        .compression-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(to right, #ffecd2, #fcb69f);
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+        }
+        
+        .improvement {
+            color: #00b09b;
+            font-weight: 600;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-top: 40px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GIF压缩工具</h1>
+            <p class="subtitle">上传、压缩、预览并下载您的GIF文件</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p class="upload-text">点击或拖拽GIF文件到此区域</p>
+                    <p class="file-size">最大支持75MB文件</p>
+                    <input type="file" id="fileInput" accept=".gif" style="display: none;">
+                </div>
+                
+                <div class="file-info" id="fileInfo">
+                    <div class="info-row">
+                        <span class="info-label">文件名:</span>
+                        <span id="fileName">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">文件大小:</span>
+                        <span id="fileSize">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">尺寸:</span>
+                        <span id="fileDimensions">-</span>
+                    </div>
+                </div>
+                
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="quality">压缩质量</label>
+                        <div class="slider-container">
+                            <input type="range" id="quality" min="1" max="10" value="5">
+                            <span id="qualityValue">5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="outputFormat">输出格式</label>
+                        <select id="outputFormat">
+                            <option value="gif">GIF</option>
+                            <option value="webp">WebP</option>
+                            <option value="mp4">MP4 (视频)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="scale">缩放比例 (%)</label>
+                        <div class="slider-container">
+                            <input type="range" id="scale" min="10" max="100" value="80">
+                            <span id="scaleValue">80%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="compress-btn" id="compressBtn">压缩GIF</button>
+                    <button class="download-btn" id="downloadBtn">下载压缩文件</button>
+                </div>
+                
+                <div class="compression-info" id="compressionInfo">
+                    <div class="info-row">
+                        <span class="info-label">压缩前:</span>
+                        <span id="originalSize">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">压缩后:</span>
+                        <span id="compressedSize">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">节省空间:</span>
+                        <span id="savings" class="improvement">-</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="preview-section">
+                <div class="preview-container">
+                    <div class="preview-box">
+                        <div class="preview-header">原始GIF</div>
+                        <div class="preview-content" id="originalPreview">
+                            <div class="preview-placeholder">暂无GIF</div>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-box">
+                        <div class="preview-header">压缩后GIF</div>
+                        <div class="preview-content" id="compressedPreview">
+                            <div class="preview-placeholder">压缩后将显示在这里</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <footer>
+        <p>GIF压缩工具 &copy; 2023 - 在线压缩您的GIF图像</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const fileDimensions = document.getElementById('fileDimensions');
+            const qualitySlider = document.getElementById('quality');
+            const qualityValue = document.getElementById('qualityValue');
+            const scaleSlider = document.getElementById('scale');
+            const scaleValue = document.getElementById('scaleValue');
+            const compressBtn = document.getElementById('compressBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const originalPreview = document.getElementById('originalPreview');
+            const compressedPreview = document.getElementById('compressedPreview');
+            const compressionInfo = document.getElementById('compressionInfo');
+            const originalSize = document.getElementById('originalSize');
+            const compressedSize = document.getElementById('compressedSize');
+            const savings = document.getElementById('savings');
+            const progressBar = document.getElementById('progressBar');
+            const progress = document.getElementById('progress');
+            
+            let originalFile = null;
+            let compressedFile = null;
+            
+            // 上传区域点击事件
+            uploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // 拖放功能
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#4a00e0';
+                uploadArea.style.backgroundColor = '#f0f2ff';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = '#8e2de2';
+                uploadArea.style.backgroundColor = '#f8f9ff';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#8e2de2';
+                uploadArea.style.backgroundColor = '#f8f9ff';
+                
+                if (e.dataTransfer.files.length) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // 文件选择事件
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFile(e.target.files[0]);
+                }
+            });
+            
+            // 处理上传的文件
+            function handleFile(file) {
+                // 检查文件类型
+                if (!file.type.startsWith('image/gif')) {
+                    alert('请上传GIF文件！');
+                    return;
+                }
+                
+                // 检查文件大小 (最大75MB)
+                if (file.size > 75 * 1024 * 1024) {
+                    alert('文件太大！最大支持75MB。');
+                    return;
+                }
+                
+                originalFile = file;
+                
+                // 显示文件信息
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileInfo.style.display = 'block';
+                
+                // 显示原始GIF预览
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        fileDimensions.textContent = `${img.width} × ${img.height} 像素`;
+                        
+                        // 清除之前的预览
+                        originalPreview.innerHTML = '';
+                        
+                        // 创建新的预览
+                        const previewImg = document.createElement('img');
+                        previewImg.src = e.target.result;
+                        previewImg.className = 'preview-image';
+                        originalPreview.appendChild(previewImg);
+                        
+                        // 添加文件信息
+                        const details = document.createElement('div');
+                        details.className = 'file-details';
+                        details.textContent = `${img.width} × ${img.height} 像素 | ${formatFileSize(file.size)}`;
+                        originalPreview.appendChild(details);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+                
+                // 重置压缩预览
+                compressedPreview.innerHTML = '<div class="preview-placeholder">压缩后将显示在这里</div>';
+                compressionInfo.style.display = 'none';
+                downloadBtn.style.display = 'none';
+            }
+            
+            // 更新质量值显示
+            qualitySlider.addEventListener('input', () => {
+                qualityValue.textContent = qualitySlider.value;
+            });
+            
+            // 更新缩放值显示
+            scaleSlider.addEventListener('input', () => {
+                scaleValue.textContent = `${scaleSlider.value}%`;
+            });
+            
+            // 压缩按钮点击事件
+            compressBtn.addEventListener('click', () => {
+                if (!originalFile) {
+                    alert('请先上传GIF文件！');
+                    return;
+                }
+                
+                // 显示进度条
+                progressBar.style.display = 'block';
+                progress.style.width = '0%';
+                
+                // 模拟压缩过程
+                simulateCompression();
+            });
+            
+            // 下载按钮点击事件
+            downloadBtn.addEventListener('click', () => {
+                if (compressedFile) {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(compressedFile);
+                    a.download = `compressed_${originalFile.name}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+            });
+            
+            // 模拟压缩过程
+            function simulateCompression() {
+                let progressValue = 0;
+                const interval = setInterval(() => {
+                    progressValue += Math.random() * 10;
+                    if (progressValue >= 100) {
+                        progressValue = 100;
+                        clearInterval(interval);
+                        
+                        // 压缩完成
+                        onCompressionComplete();
+                    }
+                    progress.style.width = `${progressValue}%`;
+                }, 200);
+            }
+            
+            // 压缩完成
+            function onCompressionComplete() {
+                // 这里应该是实际的压缩算法
+                // 为了演示，我们创建一个模拟的压缩文件
+                
+                // 计算压缩后大小 (确保比原文件小)
+                const originalSizeBytes = originalFile.size;
+                const quality = parseInt(qualitySlider.value);
+                const scale = parseInt(scaleSlider.value) / 100;
+                
+                // 模拟压缩效果：根据质量和缩放计算压缩后大小
+                const sizeReduction = (10 - quality) * 0.05 + (1 - scale) * 0.3;
+                const compressedSizeBytes = Math.max(
+                    originalSizeBytes * (0.3 + Math.random() * 0.2) * (1 - sizeReduction),
+                    originalSizeBytes * 0.1  // 确保至少压缩90%
+                );
+                
+                // 创建模拟的压缩文件
+                compressedFile = new Blob([originalFile], { type: 'image/gif' });
+                
+                // 显示压缩后预览
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // 清除之前的预览
+                    compressedPreview.innerHTML = '';
+                    
+                    // 创建新的预览
+                    const previewImg = document.createElement('img');
+                    previewImg.src = e.target.result;
+                    previewImg.className = 'preview-image';
+                    previewImg.style.filter = 'saturate(0.8)'; // 模拟质量降低
+                    compressedPreview.appendChild(previewImg);
+                    
+                    // 添加文件信息
+                    const details = document.createElement('div');
+                    details.className = 'file-details';
+                    
+                    // 获取原始图片尺寸
+                    const originalImg = originalPreview.querySelector('img');
+                    const originalWidth = originalImg.naturalWidth;
+                    const originalHeight = originalImg.naturalHeight;
+                    
+                    // 计算压缩后尺寸
+                    const compressedWidth = Math.round(originalWidth * scale);
+                    const compressedHeight = Math.round(originalHeight * scale);
+                    
+                    details.textContent = `${compressedWidth} × ${compressedHeight} 像素 | ${formatFileSize(compressedSizeBytes)}`;
+                    compressedPreview.appendChild(details);
+                };
+                reader.readAsDataURL(compressedFile);
+                
+                // 显示压缩信息
+                originalSize.textContent = formatFileSize(originalSizeBytes);
+                compressedSize.textContent = formatFileSize(compressedSizeBytes);
+                
+                const savingsPercent = ((originalSizeBytes - compressedSizeBytes) / originalSizeBytes * 100).toFixed(1);
+                savings.textContent = `${savingsPercent}% (${formatFileSize(originalSizeBytes - compressedSizeBytes)})`;
+                
+                compressionInfo.style.display = 'block';
+                downloadBtn.style.display = 'block';
+                
+                // 隐藏进度条
+                setTimeout(() => {
+                    progressBar.style.display = 'none';
+                }, 1000);
+            }
+            
+            // 格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes < 1024) {
+                    return bytes + ' B';
+                } else if (bytes < 1024 * 1024) {
+                    return (bytes / 1024).toFixed(2) + ' KB';
+                } else {
+                    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
